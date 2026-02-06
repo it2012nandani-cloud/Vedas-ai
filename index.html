@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VEDAS AI | Prediction</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"></script>
+    <script src="https://unpkg.com/ml5@latest/dist/ml5.min.js"></script>
+    <style>
+        body {
+            margin: 0; background: #050505;
+            display: flex; flex-direction: column; align-items: center;
+            font-family: 'Helvetica', sans-serif; color: white; min-height: 100vh;
+        }
+        .header { margin-top: 40px; text-align: center; }
+        h1 { 
+            font-size: 3rem; margin: 0; letter-spacing: 8px;
+            background: linear-gradient(45deg, #00dbde, #fc00ff);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            font-weight: 900;
+        }
+        .ai-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50px; padding: 30px;
+            width: 85%; max-width: 350px; margin-top: 30px;
+            box-shadow: 0 0 50px rgba(0, 219, 222, 0.1);
+        }
+        #video-holder {
+            border-radius: 30px; overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 20px;
+        }
+        .result-panel {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px; border-radius: 25px; border-left: 4px solid #00dbde;
+        }
+        #label { font-size: 1.2rem; font-weight: bold; color: #00dbde; }
+        #sub-text { font-size: 0.8rem; opacity: 0.6; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>VEDAS</h1>
+        <p style="font-size: 10px; letter-spacing: 3px; opacity: 0.5;">PREDICTIVE INTELLIGENCE</p>
+    </div>
+
+    <div class="ai-card">
+        <div id="video-holder"></div>
+        <div class="result-panel">
+            <div id="label">ANALYZING...</div>
+            <div id="sub-text">Scanning environment for risks</div>
+        </div>
+    </div>
+
+    <script>
+        let classifier; let video;
+
+        function setup() {
+            let canvas = createCanvas(320, 320);
+            canvas.parent('video-holder');
+            video = createCapture(VIDEO);
+            video.size(320, 320); video.hide();
+            classifier = ml5.imageClassifier('MobileNet', video, modelReady);
+        }
+
+        function modelReady() { classifyVideo(); }
+        function classifyVideo() { classifier.classify(gotResult); }
+
+        function gotResult(error, results) {
+            if (error) return;
+            let found = results[0].label.toLowerCase();
+            let labelText = "VEDAS IS WATCHING";
+            let sub = "No immediate environmental risk detected.";
+
+            if (found.includes('bottle')) {
+                labelText = "HYDRATION CHECK";
+                sub = "Keep drinking water to maintain energy levels.";
+            } else if (found.includes('screen') || found.includes('computer')) {
+                labelText = "EYE STRAIN RISK";
+                sub = "Follow the 20-20-20 rule to protect your vision.";
+            } else if (found.includes('hamburger') || found.includes('pizza')) {
+                labelText = "DIET BALANCE RISK";
+                sub = "Consider adding greens to your next meal.";
+            }
+
+            document.getElementById('label').innerText = labelText;
+            document.getElementById('sub-text').innerText = sub;
+            classifyVideo();
+        }
+
+        function draw() { image(video, 0, 0, width, height); }
+    </script>
+</body>
+</html>
